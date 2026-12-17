@@ -1,8 +1,11 @@
+
 const express = require("express");
 const router = express.Router();
+
 const db = require("../db");
 const { checkServer } = require("../services/monitorService");
 
+// Add a new server
 router.post("/servers", (req, res) => {
   const { name, url } = req.body;
 
@@ -16,8 +19,11 @@ router.post("/servers", (req, res) => {
 
   db.query(sql, [name, url], (err, result) => {
     if (err) {
+      console.error("Add server SQL error:", err.message);
+
       return res.status(500).json({
-        message: "Failed to add server"
+        message: "Failed to add server",
+        error: err.message
       });
     }
 
@@ -27,11 +33,15 @@ router.post("/servers", (req, res) => {
     });
   });
 });
+
+// Test server routes
 router.get("/test", (req, res) => {
   res.json({
     message: "Server routes are working"
   });
 });
+
+// Get all servers and their latest monitoring status
 router.get("/servers", (req, res) => {
   const sql = `
     SELECT
@@ -56,14 +66,19 @@ router.get("/servers", (req, res) => {
 
   db.query(sql, (err, results) => {
     if (err) {
+      console.error("Servers SQL error:", err.message);
+
       return res.status(500).json({
-        message: "Failed to fetch servers"
+        message: "Failed to fetch servers",
+        error: err.message
       });
     }
 
     res.json(results);
   });
 });
+
+// Check a URL manually and save its monitoring result
 router.get("/monitor", async (req, res) => {
   const { url } = req.query;
 
@@ -73,27 +88,42 @@ router.get("/monitor", async (req, res) => {
     });
   }
 
-  const result = await checkServer(url);
-  const sql = `
-  INSERT INTO monitoring_logs
-  (server_id, status, status_code, response_time)
-  VALUES (?, ?, ?, ?)
-`;
-db.query(
-  sql,
-  [1, result.status, result.statusCode, result.responseTime],
-  (err) => {
-    if (err) {
-      console.error("Failed to save monitoring log:", err.message);
-    }
-  }
-);
+  try {
+    const result = await checkServer(url);
 
-  res.json(result);
+    // Save only when a server with ID 1 exists.
+    // This route retains the original behavior of using server ID 1.
+    const sql = `
+      INSERT INTO monitoring_logs
+      (server_id, status, status_code, response_time)
+      VALUES (?, ?, ?, ?)
+    `;
+
+    db.query(
+      sql,
+      [1, result.status, result.statusCode, result.responseTime],
+      (err) => {
+        if (err) {
+          console.error("Manual monitoring log SQL error:", err.message);
+        }
+      }
+    );
+
+    res.json(result);
+  } catch (err) {
+    console.error("Manual monitoring error:", err.message);
+
+    res.status(500).json({
+      message: "Monitoring request failed",
+      error: err.message
+    });
+  }
 });
+
+// Get the latest 10 monitoring logs
 router.get("/logs", (req, res) => {
   const sql = `
-    SELECT 
+    SELECT
       monitoring_logs.*,
       servers.name,
       servers.url
@@ -106,14 +136,19 @@ router.get("/logs", (req, res) => {
 
   db.query(sql, (err, results) => {
     if (err) {
+      console.error("Logs SQL error:", err.message);
+
       return res.status(500).json({
-        message: "Failed to fetch monitoring logs"
+        message: "Failed to fetch monitoring logs",
+        error: err.message
       });
     }
 
     res.json(results);
   });
 });
+
+// Get monitoring analytics
 router.get("/analytics", (req, res) => {
   const sql = `
     SELECT
@@ -129,19 +164,24 @@ router.get("/analytics", (req, res) => {
 
   db.query(sql, (err, results) => {
     if (err) {
+      console.error("Analytics SQL error:", err.message);
+
       return res.status(500).json({
-        message: "Failed to fetch analytics data"
+        message: "Failed to fetch analytics data",
+        error: err.message
       });
     }
 
     res.json(results);
   });
 });
+
+// Get dashboard statistics
 router.get("/stats", (req, res) => {
   const sql = `
     SELECT
       COUNT(*) AS totalRequests,
-      ROUND(AVG(response_time), 0) AS avgResponseTime,
+      COALESCE(ROUND(AVG(response_time), 0), 0) AS avgResponseTime,
       (
         SELECT COUNT(*)
         FROM servers s
@@ -164,17 +204,28 @@ router.get("/stats", (req, res) => {
           LIMIT 1
         ) = 'Offline'
       ) AS offlineServers
-    FROM monitoring_logs;
+    FROM monitoring_logs
   `;
 
   db.query(sql, (err, results) => {
     if (err) {
+      console.error("Stats SQL error:", err.message);
+
       return res.status(500).json({
-        message: "Failed to fetch dashboard statistics"
+        message: "Failed to fetch dashboard statistics",
+        error: err.message
       });
     }
 
-    res.json(results[0]);
+    res.json(
+      results[0] || {
+        totalRequests: 0,
+        avgResponseTime: 0,
+        onlineServers: 0,
+        offlineServers: 0
+      }
+    );
   });
 });
+
 module.exports = router;

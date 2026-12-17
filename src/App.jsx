@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import {
   LineChart,
   Line,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -14,8 +16,9 @@ import {
 import "./App.css";
 
 function App() {
-  const [servers, setServers] = useState([]);
+  const [servers, setServers] = useState([])
   const [stats, setStats] = useState({});
+  const [regionalStats, setRegionalStats] = useState([]);
   const [logs, setLogs] = useState([]);
   const [analytics, setAnalytics] = useState([]);
   const [serverName, setServerName] = useState("");
@@ -38,8 +41,8 @@ function App() {
     }
 
     axios
-      .post("https://net-sentinel-qwlq.vercel.app/api/servers", {
-        name: serverName,
+      .post("http://localhost:5000/api/servers", {
+    name: serverName,
         url: serverUrl
       })
       .then((response) => {
@@ -49,7 +52,7 @@ function App() {
         setServerUrl("");
 
         axios
-          .get("https://net-sentinel-qwlq.vercel.app/api/servers")
+         .get("http://localhost:5000/api/servers")
           .then((response) => {
             setServers(response.data);
           })
@@ -90,7 +93,7 @@ function App() {
     const fetchDashboardData = () => {
       // Fetch servers
       axios
-        .get("https://net-sentinel-qwlq.vercel.app/api/servers")
+        .get("http://localhost:5000/api/servers")
         .then((response) => {
           setServers(response.data);
         })
@@ -101,7 +104,7 @@ function App() {
 
       // Fetch logs
       axios
-        .get("https://net-sentinel-qwlq.vercel.app/api/logs")
+      .get("http://localhost:5000/api/logs")
         .then((response) => {
           setLogs(response.data);
         })
@@ -112,7 +115,7 @@ function App() {
 
       // Fetch dashboard statistics
       axios
-        .get("https://net-sentinel-qwlq.vercel.app/api/stats")
+       .get("http://localhost:5000/api/stats")
         .then((response) => {
           setStats(response.data);
         })
@@ -120,10 +123,19 @@ function App() {
           console.error("Failed to fetch stats:", error);
           alert("Failed to load dashboard statistics. Please check the backend.");
         });
+        // Fetch regional monitoring statistics
+axios
+  .get("http://localhost:5000/api/region/stats")
+  .then((response) => {
+    setRegionalStats(response.data);
+  })
+  .catch((error) => {
+    console.error("Failed to fetch regional stats:", error);
+  });
 
       // Fetch analytics
       axios
-        .get("https://net-sentinel-qwlq.vercel.app/api/analytics")
+        .get("http://localhost:5000/api/analytics")
         .then((response) => {
           setAnalytics([...response.data].reverse());
         })
@@ -443,6 +455,64 @@ function App() {
                 />
               </LineChart>
             </ResponsiveContainer>
+
+            <h2 style={{ marginTop: "30px" }}>
+              Regional Response Time Comparison
+              
+            </h2>
+
+            
+<ResponsiveContainer width="100%" height={300}>
+  <BarChart
+    data={["India", "Singapore", "USA"].map((region) => {
+      const rows = regionalStats.filter(
+        (item) => item.region === region
+      );
+
+      const totalChecks = rows.reduce(
+        (sum, item) => sum + Number(item.total_checks),
+        0
+      );
+
+      const avgResponse = totalChecks
+        ? rows.reduce(
+            (sum, item) =>
+              sum +
+              Number(item.avg_response_time) *
+                Number(item.total_checks),
+            0
+          ) / totalChecks
+        : 0;
+
+      return {
+        region,
+        avgResponse: Number(avgResponse.toFixed(2))
+      };
+    })}
+  >
+    <CartesianGrid strokeDasharray="3 3" />
+    <XAxis dataKey="region" />
+    <YAxis />
+    <Tooltip
+      formatter={(value) => [
+        `${value} ms`,
+        "Average Response Time"
+      ]}
+    />
+    <Bar
+  dataKey="avgResponse"
+  name="Average Response Time"
+  fill="#8b5cf6"
+  radius={[8, 8, 0, 0]}
+  label={{
+    position: "top",
+    formatter: (value) => `${value} ms`
+  }}
+/>
+  </BarChart>
+</ResponsiveContainer>
+
+
           </section>
         )}
 
@@ -559,6 +629,63 @@ function App() {
               </div>
 
             </section>
+
+{/* Multi-Region Monitoring */}
+<section className="panel">
+  <div className="dashboard-section-header">
+    <div>
+      <h2>Multi-Region Monitoring</h2>
+      <p>Server health across global monitoring regions</p>
+    </div>
+    <span className="live-indicator">
+      <span></span>
+      Live Monitoring
+    </span>
+  </div>
+
+  <div className="cards">
+    {["India", "Singapore", "USA"].map((region) => {
+      const regionData = regionalStats.filter(
+        (item) => item.region === region
+      );
+
+      const getCount = (status) =>
+        regionData.find((item) => item.status === status)
+          ?.total_checks || 0;
+
+      const avgResponse =
+        regionData.length > 0
+          ? (
+              regionData.reduce(
+                (sum, item) =>
+                  sum +
+                  Number(item.avg_response_time || 0) *
+                    Number(item.total_checks),
+                0
+              ) /
+              regionData.reduce(
+                (sum, item) => sum + Number(item.total_checks),
+                0
+              )
+            ).toFixed(2)
+          : "0.00";
+
+      return (
+        <div className="card dashboard-stat-card" key={region}>
+          <div className="stat-content">
+            <span>{region}</span>
+            <h2>{getCount("Online")}</h2>
+            <small>Online checks</small>
+            <p>Offline: {getCount("Offline")}</p>
+            <p>Unhealthy: {getCount("Unhealthy")}</p>
+            <p>Avg. Response: {avgResponse} ms</p>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</section>
+
 
             {/* Add Server */}
             <section className="panel" id="add-server-panel">

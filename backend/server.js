@@ -3,6 +3,7 @@ const express = require("express");
 const cors = require("cors");
 const serverRoutes = require("./routes/serverRoutes");
 const { startMonitoring } = require("./services/monitorService");
+const regionRoutes = require("./routes/regionRoutes");
 
 
 require("./db");
@@ -11,6 +12,8 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+app.use("/api/region", regionRoutes);
 
 app.use("/api", serverRoutes);
 app.get("/api/direct-test", (req, res) => {
