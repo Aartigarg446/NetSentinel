@@ -1,441 +1,283 @@
 # 🚦 NetSentinel
-
-### HTTP Server Monitoring & Analytics Platform
+### HTTP Server Monitoring & Multi-Region Analytics Platform
 
 ![React](https://img.shields.io/badge/Frontend-React.js-61DAFB?logo=react&logoColor=black)
 ![Node.js](https://img.shields.io/badge/Backend-Node.js-339933?logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/API-Express.js-000000?logo=express&logoColor=white)
 ![MySQL](https://img.shields.io/badge/Database-MySQL-4479A1?logo=mysql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white)
+![Recharts](https://img.shields.io/badge/Charts-Recharts-8884d8)
 ![REST API](https://img.shields.io/badge/Architecture-REST%20API-orange)
 
 > **Monitor. Measure. Record. Analyze.**
 
-NetSentinel is a web-based **HTTP server monitoring and analytics platform** designed to track server availability, HTTP status codes, response time, and monitoring history through a centralized dashboard.
+NetSentinel is a web-based HTTP server monitoring and analytics platform that tracks server availability, HTTP status codes, response times, and monitoring history through a centralized dashboard.
 
-Instead of manually checking multiple servers, NetSentinel sends automated HTTP requests to registered servers, measures their response performance, records monitoring results, and presents the data through an interactive dashboard.
+It also includes a **Multi-Region Monitoring System** that collects server health information from monitoring agents operating across different regions, helping compare availability and response performance geographically.
 
 ---
 
-## ✨ Features
+## ✨ Key Features
 
 ### 🖥️ Server Monitoring
+- Register servers using their name and URL.
+- Perform automated HTTP health checks.
+- Detect Online, Offline, and Unhealthy server states.
+- Track HTTP status codes and response times.
+- Handle request failures and timeouts.
+- Store monitoring history in MySQL.
 
-- Add servers using server name and URL
-- Automated HTTP health checks
-- Detect server **Online / Offline** status
-- Track HTTP status codes
-- Measure server response time
-- Handle request failures and timeouts
-- Maintain monitoring history
+### 🌍 Multi-Region Monitoring
+- Monitor registered servers through regional monitoring agents.
+- Support India, Singapore, and USA monitoring regions.
+- Collect health-check results from independent agents.
+- Track regional server availability.
+- Compare average response times across regions.
+- Display region-wise monitoring statistics.
+- Automatically refresh dashboard data.
 
 ### 📊 Monitoring Dashboard
-
-- Server availability overview
-- Current server status
-- HTTP status information
-- Response time tracking
-- Monitoring history
-- Dashboard statistics
-- Analytics visualization
-- Periodic dashboard refresh
+- Server availability overview.
+- Online and offline server counts.
+- Monitoring records and statistics.
+- Response-time analytics.
+- Monitoring history and logs.
+- Dark mode support.
 
 ### 📈 Analytics
-
-- Average response time
-- Online server count
-- Offline server count
-- Total monitoring records
-- Response-time history
-- Monitoring trends
+- Average response time.
+- Server availability statistics.
+- Historical monitoring information.
+- Regional response-time comparison.
+- Interactive charts using Recharts.
 
 ### 📝 Monitoring Logs
-
-Each monitoring check stores information such as:
-
+Each monitoring record can contain:
 - Server ID
+- Region (for regional checks)
 - Server status
 - HTTP status code
 - Response time
+- Error message
 - Check timestamp
-
-### ✅ Validation & Error Handling
-
-- Server name validation
-- URL validation
-- API error handling
-- Database error handling
-- Timeout handling
-- Invalid request handling
 
 ---
 
-# 🔄 How NetSentinel Works
+## 🏗️ System Architecture
 
 ```text
-                         NETSENTINEL
-                              │
-                 ┌────────────┴────────────┐
-                 ↓                         ↓
-          React Dashboard             Add Server
-                 │                         │
-                 └────────────┬────────────┘
-                              ↓
-                         REST APIs
-                              ↓
-                    Node.js + Express
-                              ↓
-                     Monitoring Logic
-                              ↓
-                       HTTP Request
-                              ↓
-                       Target Server
-                              │
-                    ┌─────────┴─────────┐
-                    ↓                   ↓
-                 Response          Timeout / Error
-                    ↓                   ↓
-                 ONLINE              OFFLINE
-                    │                   │
-                    └─────────┬─────────┘
-                              ↓
-                       MySQL Database
-                              ↓
-                         Analytics
-                              ↓
-                      React Dashboard
+                 NETSENTINEL DASHBOARD
+                          |
+                     React.js
+                          |
+                     Axios / HTTP
+                          |
+                  Node.js + Express
+                          |
+              +-----------+-----------+
+              |           |           |
+          Server API   Region API  Analytics API
+              |           |
+              |      Regional Agents
+              |           |
+              |    +------+------+
+              |    |      |      |
+              |  India Singapore USA
+              |    |      |      |
+              |    +------+------+
+              |           |
+              |     HTTP Health Checks
+              |           |
+              |      Target Servers
+              |           |
+              +-----------+
+                          |
+                      MySQL DB
+                          |
+                Monitoring Analytics
+                          |
+                   React Dashboard
+```
 
+## 🌍 Multi-Region Monitoring Workflow
 
-⚡ Monitoring Flow
+```text
+             Central NetSentinel Backend
+                         |
+                 Registered Servers
+                         |
+             +-----------+-----------+
+             |           |           |
+          India      Singapore      USA
+           Agent        Agent       Agent
+             |           |           |
+          HTTP         HTTP         HTTP
+          Checks       Checks       Checks
+             |           |           |
+             +-----------+-----------+
+                         |
+                  Monitoring Results
+                         |
+                Regional Monitoring API
+                         |
+                      MySQL
+                         |
+                Regional Statistics
+                         |
+                Dashboard Analytics
+```
 
+The agents send monitoring results to the central backend. The dashboard uses the collected data to display regional availability and response-time comparisons.
 
-🟢 Online Server
-HTTP Request Sent
-       ↓
-Server Responds
-       ↓
-Response Time Calculated
-       ↓
-HTTP Status Code Received
-       ↓
-Server Marked ONLINE
-       ↓
-Monitoring Result Stored
+**Note:** The current India, Singapore, and USA agents can be run locally for demonstration. For actual geographically distributed monitoring, deploy the agents on cloud servers in their respective regions.
 
+---
 
-🔴 Offline Server
-HTTP Request Sent
-       ↓
-Request Fails / Times Out
-       ↓
-Server Marked OFFLINE
-       ↓
-Monitoring Result Stored
+## 🛠️ Technology Stack
 
+| Component | Technologies |
+|---|---|
+| Frontend | React.js, HTML5, CSS3 |
+| API Communication | Axios, REST APIs |
+| Charts | Recharts |
+| Backend | Node.js, Express.js |
+| Database | MySQL |
+| Monitoring | Node.js HTTP monitoring agents |
+| Tools | Git, GitHub, Postman, VS Code |
+| Containerization | Docker (basic) |
 
+---
 
+## 🔄 Automated Monitoring
 
-🏗️ System Architecture
+NetSentinel follows an automated monitoring cycle:
 
-                    ┌─────────────────────┐
-                    │    React Frontend   │
-                    │      Dashboard      │
-                    └──────────┬──────────┘
-                               │
-                          Axios / HTTP
-                               │
-                               ↓
-                    ┌─────────────────────┐
-                    │   Node.js + Express │
-                    │      Backend        │
-                    └──────────┬──────────┘
-                               │
-             ┌─────────────────┼─────────────────┐
-             │                 │                 │
-             ↓                 ↓                 ↓
-       Server APIs       Monitoring APIs   Analytics APIs
-             │                 │                 │
-             └─────────────────┼─────────────────┘
-                               ↓
-                    ┌─────────────────────┐
-                    │ Monitoring Logic    │
-                    └──────────┬──────────┘
-                               ↓
-                       HTTP Requests
-                               ↓
-                       Target Servers
-                               │
-                               ↓
-                    ┌─────────────────────┐
-                    │      MySQL DB       │
-                    └──────────┬──────────┘
-                               │
-                    ┌──────────┴──────────┐
-                    ↓                     ↓
-                 servers           monitoring_logs
-                    │                     │
-                    └──────────┬──────────┘
-                               ↓
-                    Analytics / Dashboard
+1. Fetch registered servers.
+2. Send HTTP health-check requests.
+3. Measure response time.
+4. Determine server status.
+5. Submit monitoring results.
+6. Store results in MySQL.
+7. Update dashboard analytics.
 
+---
 
+## 🔌 API Endpoints
 
+### Server APIs
 
-🛠️ Tech Stack
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/servers` | Fetch registered servers |
+| POST | `/api/servers` | Add a server |
+| GET | `/api/logs` | Fetch monitoring logs |
+| GET | `/api/stats` | Fetch dashboard statistics |
+| GET | `/api/analytics` | Fetch analytics data |
 
+### Regional Monitoring APIs
 
-Frontend
-React.js
-Axios
-React Hooks
-Recharts
-HTML5
-CSS3
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/region/servers` | Fetch servers for monitoring agents |
+| POST | `/api/region/results` | Submit regional health-check results |
+| GET | `/api/region/stats` | Fetch regional monitoring statistics |
 
+---
 
-Backend
-Node.js
-Express.js
-REST APIs
-CORS
-JSON
-HTTP Request Handling
+## 📁 Project Structure
 
-
-Database
-MySQL
-SQL
-Relational Database Design
-
-
-Tools
-Git
-GitHub
-Docker
-Postman
-VS Code
-
-
-
-🔁 Example API Flow
-
-
-Fetch Servers
-React Dashboard
-       ↓
-Axios GET Request
-       ↓
-GET /api/servers
-       ↓
-Express Route
-       ↓
-MySQL Query
-       ↓
-Server Records
-       ↓
-JSON Response
-       ↓
-React Dashboard
-
-Add Server
-
-
-User enters Server Name + URL
-              ↓
-        React Form
-              ↓
-       POST /api/servers
-              ↓
-       Express Backend
-              ↓
-          Validation
-              ↓
-       MySQL INSERT
-              ↓
-       Success Response
-              ↓
-       Dashboard Refresh
-
-⏱️ Automated Monitoring
-
-NetSentinel performs monitoring automatically at regular intervals.
-
-Start Monitoring
-       ↓
-Check Server
-       ↓
-Measure Response
-       ↓
-Determine Status
-       ↓
-Store Result
-       ↓
-Wait for Next Interval
-       ↓
-Check Again
-
-📈 Dashboard Analytics
-
-The dashboard focuses on important monitoring metrics.
-
-┌─────────────────────────────────────┐
-│           ONLINE SERVERS            │
-│     Currently available servers     │
-└─────────────────────────────────────┘
-
-┌─────────────────────────────────────┐
-│           OFFLINE SERVERS           │
-│   Currently unavailable servers     │
-└─────────────────────────────────────┘
-
-┌─────────────────────────────────────┐
-│       MONITORING RECORDS            │
-│        Total checks stored          │
-└─────────────────────────────────────┘
-
-┌─────────────────────────────────────┐
-│        AVERAGE RESPONSE TIME        │
-│    Average server response time     │
-└─────────────────────────────────────┘
-
-🧪 API Testing with Postman
-
-Postman can be used to test the backend APIs independently.
-
-Example endpoints:
-
-GET  /api/servers
-POST /api/servers
-GET  /api/logs
-GET  /api/stats
-GET  /api/analytics
-
-This makes it easier to verify:
-
-Request data
-API responses
-HTTP status codes
-Backend validation
-Error handling
-
-
-🐳 Docker
-
-NetSentinel also supports containerized deployment using Docker.
-
-Docker helps provide a consistent environment for running the application components.
-
-Example:
-
-docker build -t netsentinel-backend .
-
-Run backend container:
-
-docker run -p 5000:5000 netsentinel-backend
-
-
-📁 Project Structure
-
-
+```text
 NetSentinel/
 │
+├── src/
+│   ├── App.jsx
+│   ├── App.css
+│   └── ...
+│
 ├── backend/
-│   ├── config/
 │   ├── routes/
+│   │   ├── serverRoutes.js
+│   │   └── regionRoutes.js
+│   ├── services/
+│   │   └── monitorService.js
+│   ├── db.js
 │   ├── server.js
+│   └── package.json
+│
+├── monitoring-agent/
+│   ├── agent.js
 │   ├── package.json
 │   └── .env
 │
-├── frontend/
-│   ├── src/
-│   ├── public/
-│   ├── package.json
-│   └── ...
-│
+├── public/
 ├── .gitignore
-├── README.md
-└── ...
+├── package.json
+└── README.md
+```
 
-🚀 Installation & Setup
-1. Clone Repository
+---
+
+## 🚀 Installation & Setup
+
+### 1. Clone Repository
+
+```bash
 git clone https://github.com/Aartigarg446/NetSentinel.git
 cd NetSentinel
-2. Backend Setup
+```
+
+### 2. Database Setup
+
+Create a MySQL database named `netsentinel`.
+
+Configure the required database tables before starting the application.
+
+### 3. Backend Setup
+
+```bash
 cd backend
-
-Install dependencies:
-
 npm install
+```
 
-Create a .env file:
+Create `backend/.env`:
 
+```env
 DB_HOST=localhost
+DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=your_password
 DB_NAME=netsentinel
+PROBE_SECRET=your_secure_shared_secret
+```
 
-Start backend:
+Configure SSL according to your MySQL server configuration.
 
+Start the backend:
+
+```bash
 node server.js
+```
 
 Backend runs on:
 
-http://localhost:5000
-3. Frontend Setup
+`http://localhost:5000`
 
-Open another terminal and move to frontend:
+### 4. Frontend Setup
 
-cd frontend
+Open another terminal in the project root:
 
-Install dependencies:
-
+```bash
 npm install
-
-Start frontend:
-
 npm run dev
+```
 
 Open the local URL displayed by Vite.
 
-🔐 Environment Variables
+### 5. Monitoring Agent Setup
 
-Sensitive configuration should be stored in .env.
+Open another terminal:
 
-Example:
-
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=your_password
-DB_NAME=netsentinel
-
-Important: Never commit real passwords, API keys, or database credentials to GitHub.
-
-🔮 Future Improvements
-
-Possible future enhancements include:
-
-Email alerts when a server goes offline
-Webhook notifications
-Configurable monitoring intervals
-Response-time threshold alerts
-Advanced monitoring filters
-Historical performance reports
-User authentication
-Role-based access control
-Cloud deployment
-Multi-server alerting
-Advanced analytics
-
-
-👩‍💻 Author
-Aarti Garg
-
-Computer Science Engineering Student
-
-GitHub:
-https://github.com/Aartigarg446
-
-LinkedIn:
-https://www.linkedin.com/in/aarti-garg-3164142a7
-
+```bash
+cd monitoring-agent
+npm install
+```
 
